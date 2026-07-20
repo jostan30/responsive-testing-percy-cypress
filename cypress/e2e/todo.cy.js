@@ -38,6 +38,6 @@ describe('TodoMVC', function() {
     // Click it off -- it should be marked as completed.
     cy.get('.toggle').click()
     cy.get('.todo-count').should('contain', '0 items left')
-    cy.percySnapshot()
+    cy.ResponsiveScreenshots('Lets you check off a todo')
   })
 })

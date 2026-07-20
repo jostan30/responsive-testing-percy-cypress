@@ -15,6 +15,46 @@ app, forked at commit
 | `./` (basic, at repo root) | Minimum viable integration: a single `cy.percySnapshot()` call per test. Start here. | `npm test` |
 | [`./advanced/`](./advanced) | Full applicable Percy SDK feature surface: widths, percyCSS, regions, readiness, discovery, domTransformation, etc. See [`advanced/README.md`](./advanced/README.md) for the matrix-row coverage table. | `cd advanced && npm install && npm run test:advanced` |
 
+## Custom Command: `cy.ResponsiveScreenshots`
+
+A custom Cypress command defined in `cypress/support/e2e.js` that takes Percy snapshots at three viewports (desktop, mobile, tablet) in a single call.
+
+### Usage
+
+```js
+cy.ResponsiveScreenshots(percyName, scope, currentViewport, showFooter)
+```
+
+| Parameter | Type | Default | Description |
+|---|---|---|---|
+| `percyName` | `string` | *(required)* | Base name for the Percy snapshot. Suffixed with `- Desktop`, `- Mobile`, `- Tablet`. |
+| `scope` | `string \| jQuery` | `null` | CSS selector (or jQuery object) to scope the snapshot to a specific element. |
+| `currentViewport` | `string` | `null` | Viewport to reset to after snapshots. Defaults to desktop (1280×800) if not provided. |
+| `showFooter` | `boolean` | `false` | Set to `true` to include the footer in snapshots. Hidden by default. |
+
+### Snapshots taken
+
+| Snapshot | Viewport | Percy width |
+|---|---|---|
+| `{percyName} - Desktop` | 1280×800 | 1280px |
+| `{percyName} - Mobile` | 428×926 | 428px |
+| `{percyName} - Tablet` | 768×1024 | 768px |
+
+### Example
+
+```js
+// Basic usage — snapshot the full page at all three viewports
+cy.ResponsiveScreenshots('Edit Avatar')
+
+// Scope to a specific element and return to desktop after
+cy.ResponsiveScreenshots('Edit Avatar', '.avatar-container', 'desktop')
+
+// Show the footer in snapshots
+cy.ResponsiveScreenshots('Edit Avatar', null, null, true)
+```
+
+---
+
 ## Cypress Tutorial
 
 The tutorial assumes you're already familiar with JavaScript and
@@ -70,20 +110,15 @@ configure it in your shell so that Percy is enabled in your local environment.
 
 ### Step 4
 
-Check out a new branch for your work in this tutorial (we'll call this branch
-`tutorial-example`), then run tests & take snapshots:
+Run tests & take snapshots:
 
 ``` shell
-$ git checkout -b tutorial-example
 $ npm run test
 ```
 
 This will run the app's Cypress tests, which contain calls to create Percy snapshots. The snapshots
 will then be uploaded to Percy for comparison. Percy will use the Percy token you used in **Step 2**
 to know which organization and project to upload the snapshots to.
-
-You can view the screenshots in Percy now if you want, but there will be no visual comparisons
-yet. You'll see that Percy shows you that these snapshots come from your `tutorial-example` branch.
 
 ### Step 5
 
